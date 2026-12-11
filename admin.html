@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Bhavya Apartment – Enter data</title>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;500;800&display=swap" rel="stylesheet">
+<style>
+:root{--sheet:#F7F7F5;--ink:#141414;--red:#C8190F;--grey:#5F5F5B;--line:#D9D9D4;--paid:#E9ECE4;--font:"Hanken Grotesk",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}
+body{background:var(--sheet);color:var(--ink);font:500 17px/1.45 var(--font);font-variant-numeric:tabular-nums;padding-bottom:90px}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+header{border-bottom:1px solid var(--ink);padding:16px 0}
+header .wrap{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.brand{font-weight:800;font-size:19px}.brand small{display:block;font-weight:500;font-size:13px;color:var(--grey)}
+select,input,button{font:500 17px var(--font);color:var(--ink);border-radius:0}
+select,input{width:100%;background:#fff;border:1px solid var(--ink);padding:12px;min-height:48px}
+select{width:auto;font-weight:800;padding-right:8px}
+button{background:var(--sheet);border:1px solid var(--ink);padding:12px 16px;min-height:48px;font-weight:800;cursor:pointer}
+button.primary{background:var(--ink);color:var(--sheet);width:100%}
+button.ghost{border-color:var(--line);color:var(--red)}
+button:disabled{opacity:.5}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+label{display:block;font-size:14px;color:var(--grey);margin:14px 0 4px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--ink);margin-top:0;position:sticky;top:0;background:var(--sheet);z-index:2}
+.tabs button{border:0;border-bottom:4px solid transparent;min-height:52px}
+.tabs button[aria-selected=true]{border-bottom-color:var(--red)}
+.sum{padding:16px;border-bottom:1px solid var(--line)}
+.sum .n{font-weight:300;font-size:44px;letter-spacing:-.03em;line-height:1.1}
+.sum .t{color:var(--grey);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
+.f{padding:10px 8px;background:var(--paid);border:0;border-top:3px solid var(--ink);text-align:left;min-height:68px;font-weight:500}
+.f b{display:block;font-size:20px}.f span{font-size:12.5px;display:block}
+.f.p{background:var(--sheet);border:1px solid var(--line);border-top:3px solid var(--red)}
+.f.p span{color:var(--red);font-weight:800}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+.seg label{margin:0;color:var(--ink);font-size:16px}
+.seg input{position:absolute;opacity:0;width:1px;min-height:0}
+.seg span{display:block;text-align:center;border:1px solid var(--ink);padding:12px 4px;font-weight:800;background:#fff}
+.seg input:checked+span{background:var(--ink);color:var(--sheet)}
+.seg input:focus-visible+span{outline:3px solid var(--ink);outline-offset:2px}
+.seg.wrapseg{grid-auto-flow:row;grid-template-columns:repeat(2,1fr)}
+ul{list-style:none;padding:0;margin-top:8px}
+li{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:10px 0}
+li small{color:var(--grey);display:block}
+li button{min-height:40px;padding:6px 10px;font-size:14px}
+h2{font-size:20px;font-weight:800;margin:22px 0 4px}
+dialog{border:2px solid var(--ink);padding:20px;width:min(94vw,440px);background:var(--sheet);margin:auto auto 0}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+dialog h3{font-size:24px;font-weight:800}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.msg{position:fixed;left:12px;right:12px;bottom:12px;background:var(--ink);color:var(--sheet);padding:14px;font-weight:800;z-index:9;max-width:616px;margin:auto}
+.msg.err{background:var(--red)}
+.note{font-size:14px;color:var(--grey);margin-top:14px}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand">Bhavya Apartment<small>Enter data</small></div>
+  <select id="month" class="hide" aria-label="Month"></select>
+</div></header>
+
+<div class="wrap" id="login">
+  <h2>Enter your PIN</h2>
+  <p class="note" id="setup" hidden>This page isn't connected yet. Add your Google Apps Script link to <b>data.js</b> (see README, step 4).</p>
+  <label for="pin">PIN</label><input id="pin" type="password" autocomplete="current-password" inputmode="text">
+  <p style="margin-top:14px"><button class="primary" id="go">Open</button></p>
+</div>
+
+<div id="app" class="hide">
+  <div class="wrap sum" id="sum"></div>
+  <div class="tabs" role="tablist" id="tabs">
+    <button role="tab" aria-selected="true" data-t="pay">Payments</button>
+    <button role="tab" aria-selected="false" data-t="exp">Expenses</button>
+    <button role="tab" aria-selected="false" data-t="mon">New month</button>
+  </div>
+  <div class="wrap" id="body"></div>
+</div>
+
+<dialog id="dlg"></dialog>
+<div id="toast"></div>
+
+<script src="data.js"></script>
+<script>
+const API=((window.BHAVYA_CONFIG||{}).admin||{}).scriptUrl||"";
+const inr=n=>"₹"+Math.round(n).toLocaleString("en-IN");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const mlabel=m=>new Date(m+"-01T00:00:00").toLocaleDateString("en-GB",{month:"long",year:"numeric"});
+const dlabel=s=>s?new Date(s+"T00:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"}):"";
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
+const CATS=["Salaries","Repairs & upkeep","Electrical & security","Festival","Cleaning","Other"];
+let pin=localStorage.getItem("bhavya_pin")||"",S=null,tab="pay",busy=false;
+const $=id=>document.getElementById(id);
+
+function toast(t,err){const d=document.createElement("div");d.className="msg"+(err?" err":"");d.setAttribute("role",err?"alert":"status");d.textContent=t;$("toast").replaceChildren(d);setTimeout(()=>d.remove(),err?6000:2500);}
+
+async function call(action,extra){
+  const res=await fetch(API,{method:"POST",body:JSON.stringify(Object.assign({pin,action,month:S&&S.month},extra||{}))});
+  const j=await res.json(); if(!j.ok) throw new Error(j.error); return j;
+}
+async function act(action,extra,done){
+  if(busy) return; busy=true;
+  try{ S=await call(action,extra); render(); if(done) done(); toast("Saved. The public page updates within a few minutes."); }
+  catch(e){ toast(e.message==="Failed to fetch"?"No connection. Nothing was saved.":e.message,true); }
+  busy=false;
+}
+
+async function login(){
+  pin=$("pin").value||pin; if(!pin) return;
+  try{ S=await call("state"); localStorage.setItem("bhavya_pin",pin); $("login").classList.add("hide"); $("app").classList.remove("hide"); $("month").classList.remove("hide"); render(); }
+  catch(e){ localStorage.removeItem("bhavya_pin"); $("login").classList.remove("hide"); toast(e.message==="Failed to fetch"?"Can't reach the Google Sheet service.":e.message,true); }
+}
+
+function seg(name,opts,sel){return `<div class="seg ${opts.length>3?"wrapseg":""}" role="radiogroup">`+opts.map(o=>`<label><input type="radio" name="${name}" value="${esc(o)}" ${o===sel?"checked":""}><span>${esc(o)}</span></label>`).join("")+`</div>`;}
+const MODES=["Cash","UPI","Card"];
+
+function render(){
+  const sel=$("month"); sel.innerHTML=[...S.months].reverse().map(m=>`<option value="${m}" ${m===S.month?"selected":""}>${mlabel(m)}</option>`).join("");
+  const paid=S.flats.filter(f=>f.paid>=f.due).length, pend=S.flats.filter(f=>f.paid<f.due).map(f=>f.flat);
+  $("sum").innerHTML=`<div class="t">Balance in hand, ${mlabel(S.month)}</div><div class="n">${inr(S.closing)}</div><div class="t">${paid} of ${S.flats.length} flats paid${pend.length?" · pending: "+pend.join(", "):""}</div>`;
+  document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===tab));
+  $("body").innerHTML={pay:payView,exp:expView,mon:monView}[tab]();
+  wire();
+}
+
+function payView(){
+  return `<div class="grid">`+S.flats.map(f=>{const p=f.paid>=f.due;return `<button class="f ${p?"":"p"}" data-flat="${f.flat}"><b>${f.flat}</b><span>${p?"Paid "+dlabel(f.paidOn)+(f.mode?" · "+esc(f.mode):""):"Pending"}</span>${f.oldDue>f.oldPaid?`<span style="color:var(--red)">Old due ${inr(f.oldDue-f.oldPaid)}</span>`:""}</button>`;}).join("")+`</div><p class="note">Tap a flat to record or undo a payment.</p>`;
+}
+function expView(){
+  return `<form id="ef"><h2>Add an expense</h2>
+  <label for="ei">What was it for?</label><input id="ei" required maxlength="120" placeholder="e.g. Plumber">
+  <div class="row2"><div><label for="ea">Amount (₹)</label><input id="ea" required type="number" inputmode="numeric" min="1"></div>
+  <div><label for="ed">Date</label><input id="ed" type="date" required value="${today()}"></div></div>
+  <label for="ec">Category</label><select id="ec" style="width:100%;font-weight:500;padding:12px">${CATS.map(c=>`<option>${c}</option>`).join("")}</select>
+  <label>Paid by</label>${seg("em",[...MODES,"UPI + Cash"],"Cash")}
+  <p style="margin-top:18px"><button class="primary" type="submit">Save expense</button></p></form>
+  <h2>${mlabel(S.month)} expenses</h2><ul>${[...S.expenses].reverse().map(e=>`<li><div>${esc(e.item)}<small>${dlabel(e.date)} · ${esc(e.mode||"mode not recorded")} · ${inr(e.amount)}</small></div><button class="ghost" data-del="${e.row}" aria-label="Delete ${esc(e.item)}">Delete</button></li>`).join("")||"<li>No expenses yet.</li>"}</ul>`;
+}
+function monView(){
+  return `<form id="mf"><h2>Start a new month</h2><p class="note">Copies all flats, carries old dues forward and sets the opening balance from last month's balance in hand.</p>
+  <label for="mm">Month</label><input id="mm" value="${S.next.month}" pattern="\\d{4}-\\d{2}" required>
+  <label for="mo">Opening balance (₹)</label><input id="mo" type="number" inputmode="numeric" value="${S.next.opening}" required>
+  <p style="margin-top:18px"><button class="primary" type="submit">Create month</button></p></form>`;
+}
+
+function wire(){
+  $("body").querySelectorAll("[data-flat]").forEach(b=>b.onclick=()=>flatDlg(b.dataset.flat));
+  $("body").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{ if(confirm("Delete this expense?")) act("deleteExpense",{row:b.dataset.del}); });
+  const ef=$("ef"); if(ef) ef.onsubmit=e=>{e.preventDefault(); act("expense",{item:$("ei").value.trim(),amount:$("ea").value,date:$("ed").value,category:$("ec").value,mode:ef.em.value});};
+  const mf=$("mf"); if(mf) mf.onsubmit=e=>{e.preventDefault(); act("newMonth",{newMonth:$("mm").value.trim(),opening:$("mo").value},()=>{tab="pay";render();});};
+}
+
+function flatDlg(code){
+  const f=S.flats.find(x=>x.flat===code), paid=f.paid>=f.due, od=f.oldDue-f.oldPaid, d=$("dlg");
+  d.innerHTML=`<form method="dialog" id="df"><h3>${f.flat}</h3>
+  ${paid?`<p>Maintenance ${inr(f.paid)} received ${dlabel(f.paidOn)}${f.mode?" by "+esc(f.mode):""}.</p><p style="margin-top:12px"><button type="button" class="ghost" id="undo">Undo this payment</button></p>`
+  :`<label for="pd">Date received</label><input id="pd" type="date" value="${today()}"><label>Received by</label>${seg("pm",MODES,"UPI")}
+    <label for="pa">Amount (₹)</label><input id="pa" type="number" inputmode="numeric" value="${f.due}">
+    <p style="margin-top:16px"><button class="primary" type="button" id="pay">Mark maintenance paid</button></p>`}
+  ${od>0?`<h2>Old dues: ${inr(od)} outstanding</h2><label for="oa">Received now (₹)</label><input id="oa" type="number" inputmode="numeric" max="${od}" placeholder="${od}"><label>Received by</label>${seg("om",MODES,"UPI")}
+    <p style="margin-top:16px"><button class="primary" type="button" id="old">Record old dues payment</button></p>`:""}
+  <p style="margin-top:14px"><button value="cancel">Close</button></p></form>`;
+  d.showModal();
+  const close=()=>d.close();
+  if($("pay")) $("pay").onclick=()=>{act("payment",{flat:code,kind:"maintenance",amount:$("pa").value,date:$("pd").value,mode:d.querySelector("input[name=pm]:checked").value},close);};
+  if($("undo")) $("undo").onclick=()=>{act("payment",{flat:code,kind:"maintenance",amount:0},close);};
+  if($("old")) $("old").onclick=()=>{act("payment",{flat:code,kind:"old",amount:$("oa").value||0,mode:d.querySelector("input[name=om]:checked").value},close);};
+}
+
+$("go").onclick=login; $("pin").addEventListener("keydown",e=>{if(e.key==="Enter")login();});
+$("tabs").addEventListener("click",e=>{const t=e.target.dataset.t; if(t){tab=t;render();}});
+$("month").addEventListener("change",e=>act("state",{month:e.target.value}));
+if(!API){ $("setup").hidden=false; $("go").disabled=true; } else if(pin){ login(); }
+</script>
+</body>
+</html>

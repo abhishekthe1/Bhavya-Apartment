@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bhavya Apartment – Monthly accounts</title>
+<meta name="description" content="Monthly maintenance collection and expenses for Bhavya Apartment residents.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;500;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sheet:#F7F7F5; --ink:#141414; --red:#C8190F; --grey:#5F5F5B; --line:#D9D9D4; --paid:#E9ECE4;
+  --font:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--sheet);color:var(--ink);font:500 17px/1.5 var(--font);font-variant-numeric:tabular-nums}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+.num{font-variant-numeric:tabular-nums}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+
+/* header */
+header{padding:28px 0 20px;border-bottom:1px solid var(--ink)}
+header .wrap{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.tools{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+button{font:800 15px var(--font);color:var(--ink);background:var(--sheet);border:1px solid var(--ink);padding:10px 14px;cursor:pointer;min-height:44px}
+button:hover{background:var(--ink);color:var(--sheet)}
+.ph{display:none}
+.brand{font-weight:800;font-size:22px;letter-spacing:-.01em}
+.brand small{display:block;font-weight:500;font-size:14px;color:var(--grey);letter-spacing:0}
+label.pick{font-size:14px;color:var(--grey);display:flex;flex-direction:column;gap:4px}
+select{font:800 18px var(--font);background:var(--sheet);color:var(--ink);border:1px solid var(--ink);border-radius:0;padding:8px 36px 8px 12px;min-width:190px;appearance:none;
+  background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);
+  background-position:calc(100% - 18px) 55%,calc(100% - 12px) 55%;background-size:6px 6px;background-repeat:no-repeat}
+
+/* grid sections */
+section{padding:56px 0 8px}
+.row{display:grid;grid-template-columns:repeat(12,1fr);gap:24px}
+.rail{grid-column:1/4}
+.main{grid-column:4/13}
+.rail h2{font-weight:800;font-size:20px;letter-spacing:-.01em}
+.rail p{color:var(--grey);font-size:15px;margin-top:6px;max-width:26ch}
+
+/* hero */
+.hero{padding-top:44px}
+.hero .lead{border-top:6px solid var(--red);padding-top:14px}
+.hero .lbl{font-weight:800;font-size:18px}
+.big{font-weight:300;font-size:clamp(76px,16vw,210px);line-height:.95;letter-spacing:-.045em;margin:4px 0 0 -.04em}
+.big .cur{font-size:.42em;letter-spacing:0;vertical-align:.62em;margin-right:.06em}
+.sub{color:var(--grey);margin-top:12px;max-width:52ch}
+.flow{margin-top:40px;display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.flow>div{border-top:1px solid var(--ink);padding-top:10px}
+.flow .k{font-size:15px;color:var(--grey)}
+.flow .v{font-weight:300;font-size:clamp(30px,4vw,48px);letter-spacing:-.03em;line-height:1.1}
+.flow .op{font-weight:800;font-size:15px;color:var(--ink)}
+
+/* flats */
+.prog{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap}
+.prog .n{font-weight:300;font-size:64px;letter-spacing:-.04em;line-height:1}
+.prog .t{color:var(--grey)}
+.bar{height:10px;background:var(--line);margin:14px 0 28px;position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--ink)}
+.floor{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:stretch;margin-bottom:12px}
+.floor h3{font-weight:800;font-size:15px;padding-top:12px;color:var(--grey)}
+.cells{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.cell{padding:10px 10px 12px;background:var(--paid);border-top:3px solid var(--ink);min-height:84px}
+.cell b{font-weight:800;font-size:22px;display:block;letter-spacing:-.01em}
+.cell span{font-size:14px;display:block;line-height:1.3}
+.cell.pending{background:var(--sheet);border:1px solid var(--line);border-top:3px solid var(--red)}
+.cell.pending span{color:var(--red);font-weight:800}
+.cell em{font-style:normal;font-size:12.5px;color:var(--grey);display:block;margin-top:2px}
+.note{font-size:14px;color:var(--grey);margin-top:14px;max-width:70ch}
+
+/* spending */
+.cat{display:grid;grid-template-columns:minmax(150px,230px) 1fr 100px;gap:16px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.cat:first-child{border-top:1px solid var(--ink)}
+.cat .b{height:14px;background:var(--line)}
+.cat .b i{display:block;height:100%;background:var(--ink)}
+.cat.tbc .b i{background:repeating-linear-gradient(45deg,var(--grey) 0 4px,var(--sheet) 4px 8px)}
+.cat .a{text-align:right;font-weight:800}
+.cat .p{color:var(--grey);font-weight:500;font-size:14px;display:block}
+table{width:100%;border-collapse:collapse;margin-top:36px}
+caption{text-align:left;font-weight:800;font-size:18px;padding-bottom:8px}
+th{font-size:14px;font-weight:800;text-align:left;border-bottom:1px solid var(--ink);padding:8px 8px 8px 0;color:var(--grey)}
+td{padding:11px 8px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th.r,td.r{text-align:right;padding-right:0}
+td.d{white-space:nowrap;color:var(--grey);width:84px}
+table.modes{margin-top:0}td.mo,th.mo{color:var(--grey);white-space:nowrap;padding-right:14px}
+tfoot td{font-weight:800;border-bottom:0;border-top:1px solid var(--ink)}
+.tbc-row td{color:var(--red)}
+
+/* trend */
+.trend{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:12px;align-items:end;height:200px;border-bottom:1px solid var(--ink)}
+.trend div{display:flex;flex-direction:column;justify-content:flex-end;height:100%;gap:2px;font-size:13px;text-align:center}
+.trend i{display:block;background:var(--ink)}
+.trend i.s{background:var(--red)}
+
+footer{margin-top:72px;border-top:1px solid var(--ink);padding:20px 0 48px;color:var(--grey);font-size:14px}
+footer .wrap{display:flex;gap:24px;justify-content:space-between;flex-wrap:wrap}
+.status{font-size:13px}
+
+@media screen and (max-width:820px){
+  .rail,.main{grid-column:1/13}
+  .rail p{max-width:none}
+  section{padding-top:40px}
+  .flow{grid-template-columns:1fr 1fr}
+  .floor{grid-template-columns:1fr}
+  .floor h3{padding:0}
+  .cat{grid-template-columns:1fr 90px;gap:6px 12px}
+  .cat .b{grid-column:1/3;order:3}
+}
+@media screen and (max-width:480px){
+  .wrap{padding:0 16px}
+  .cells{grid-template-columns:repeat(3,1fr)}
+  td.d{width:64px}
+}
+@media print{
+  @page{size:A4;margin:12mm}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{background:#fff;font-size:11.5px;line-height:1.4}
+  header,footer .status,.tools{display:none}
+  footer{margin-top:10px;padding:8px 0 0}
+  .wrap{max-width:none;padding:0}
+  .month{break-after:page}
+  .month:last-child{break-after:auto}
+  .ph{display:flex;justify-content:space-between;border-bottom:1px solid #000;padding-bottom:6px;font-size:12px}
+  .ph span{color:var(--grey)}
+  section{padding:16px 0 0;break-inside:avoid}
+  .hero{padding-top:14px}
+  .row{gap:14px}
+  .rail{grid-column:1/3}.main{grid-column:3/13}
+  .rail h2{font-size:14px}.rail p{font-size:10.5px}
+  .big{font-size:84px}
+  .sub{font-size:11.5px}
+  .flow{margin-top:14px;gap:12px}.flow .v{font-size:22px}.flow .k{font-size:10.5px}
+  .prog .n{font-size:32px}.bar{margin:8px 0 12px;height:7px}
+  .floor{grid-template-columns:70px 1fr;margin-bottom:6px}
+  .cell{min-height:0;padding:5px 7px;break-inside:avoid}.cell b{font-size:14px}.cell span{font-size:10px}.cell em{font-size:9px}
+  .cat{padding:6px 0}.cat .p{font-size:9.5px}.cat .b{height:9px}
+  table{margin-top:14px}td{padding:4px 6px 4px 0}th{padding:4px 6px 4px 0;font-size:10px}
+  tr{break-inside:avoid}
+  .trend{height:120px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">Bhavya Apartment<small>Monthly maintenance accounts</small></div>
+    <div class="tools">
+      <button type="button" id="printOne">Print this month</button>
+      <button type="button" id="printAll" hidden>Print all months</button>
+    </div>
+    <label class="pick">Month
+      <select id="month" aria-label="Choose month"></select>
+    </label>
+  </div>
+</header>
+
+<main id="app" aria-live="polite"></main>
+
+<footer>
+  <div class="wrap">
+    <div>Maintenance is ₹2,000 per flat per month. Figures are taken from the committee's account book.</div>
+    <div class="status" id="status"></div>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script>
+(function(){
+  const inr = n => "₹" + Math.round(n).toLocaleString("en-IN");
+  const plain = n => Math.round(n).toLocaleString("en-IN");
+  const fmtDate = s => { if(!s) return ""; const d = new Date(s+"T00:00:00"); return d.toLocaleDateString("en-GB",{day:"numeric",month:"short"}); };
+  const monthLabel = m => new Date(m+"-01T00:00:00").toLocaleDateString("en-GB",{month:"long",year:"numeric"});
+  const FLOORS = [["G","Ground floor"],["F","First floor"],["S","Second floor"],["T","Third floor"]];
+  const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+  /* ---------- Google Sheet loading ---------- */
+  function parseCSV(text){
+    const rows=[];let row=[],cur="",q=false;
+    for(let i=0;i<text.length;i++){
+      const c=text[i];
+      if(q){ if(c=='"'){ if(text[i+1]=='"'){cur+='"';i++;} else q=false; } else cur+=c; }
+      else if(c=='"') q=true;
+      else if(c==","){ row.push(cur);cur=""; }
+      else if(c=="\n"||c=="\r"){ if(c=="\r"&&text[i+1]=="\n")i++; row.push(cur);cur="";rows.push(row);row=[]; }
+      else cur+=c;
+    }
+    if(cur!==""||row.length){row.push(cur);rows.push(row);}
+    const head=rows.shift().map(h=>h.trim().toLowerCase());
+    return rows.filter(r=>r.some(x=>x.trim())).map(r=>Object.fromEntries(head.map((h,i)=>[h,(r[i]||"").trim()])));
+  }
+  const num = v => Number(String(v||"0").replace(/[₹,\s]/g,""))||0;
+  async function loadSheets(s){
+    const get = async u => parseCSV(await (await fetch(u+(u.includes("?")?"&":"?")+"_="+Date.now(),{cache:"no-store"})).text());
+    const [mo,fl,ex] = await Promise.all([get(s.months),get(s.flats),get(s.expenses)]);
+    return mo.map(m=>({
+      month:m.month, opening:num(m.opening),
+      flats:fl.filter(f=>f.month===m.month).map(f=>[f.flat,num(f.maintenance_due),num(f.maintenance_paid),f.paid_on,num(f.old_due),num(f.old_paid),f.paid_mode||"",f.old_mode||""]),
+      expenses:ex.filter(e=>e.month===m.month).map(e=>[e.date,e.item,num(e.amount),e.category||"Other",e.mode||""])
+    }));
+  }
+
+  /* ---------- calculations ---------- */
+  function calc(m){
+    const maint = m.flats.reduce((a,f)=>a+f[2],0);
+    const oldPaid = m.flats.reduce((a,f)=>a+f[5],0);
+    const spent = m.expenses.reduce((a,e)=>a+e[2],0);
+    const paidFlats = m.flats.filter(f=>f[2]>=f[1]).length;
+    const oldOut = m.flats.reduce((a,f)=>a+Math.max(0,f[4]-f[5]),0);
+    const closing = m.opening + maint + oldPaid - spent;
+    const cats = {};
+    m.expenses.forEach(e=>cats[e[3]]=(cats[e[3]]||0)+e[2]);
+    const MODES=["Cash","UPI","Card","Split (UPI + cash)","Not recorded"];
+    const mk=x=>x==="UPI + Cash"?"Split (UPI + cash)":(x||"Not recorded");
+    const recv={},out={};MODES.forEach(k=>{recv[k]=0;out[k]=0;});
+    m.flats.forEach(f=>{ recv[mk(f[6])]+=f[2]; recv[mk(f[7])]+=f[5]; });
+    m.expenses.forEach(e=>{ out[mk(e[4])]+=e[2]; });
+    return {maint,oldPaid,spent,paidFlats,oldOut,closing,cats,MODES,recv,out,
+            expected:m.flats.reduce((a,f)=>a+f[1],0)};
+  }
+
+  /* ---------- rendering ---------- */
+  function build(m, all){
+    const c = calc(m);
+    const pendingFlats = m.flats.filter(f=>f[2]<f[1]).map(f=>f[0]);
+    const oldFlats = m.flats.filter(f=>f[4]>f[5]).map(f=>f[0]);
+    const total = m.flats.length;
+    const pct = total? Math.round(c.paidFlats/total*100):0;
+
+    const cells = key => m.flats.filter(f=>f[0][0]===key).map(f=>{
+      const paid = f[2]>=f[1];
+      const oldTag = f[4]>f[5] ? "<em>Old dues pending</em>" : "";
+      return `<div class="cell ${paid?"":"pending"}"><b>${esc(f[0])}</b><span>${paid?("Paid"+(f[3]?" "+fmtDate(f[3]):"")):"Pending"}</span>${oldTag}</div>`;
+    }).join("");
+
+    const catEntries = Object.entries(c.cats).sort((a,b)=>b[1]-a[1]);
+    const maxCat = catEntries.length? catEntries[0][1]:1;
+    const catRows = catEntries.map(([k,v])=>
+      `<div class="cat ${k==="To be confirmed"?"tbc":""}"><div>${esc(k)}<span class="p">${Math.round(v/c.spent*100)}% of spending</span></div><div class="b" aria-hidden="true"><i style="width:${v/maxCat*100}%"></i></div><div class="a num">${inr(v)}</div></div>`).join("");
+
+    const exRows = [...m.expenses].sort((a,b)=>a[0].localeCompare(b[0])).map(e=>
+      `<tr class="${e[3]==="To be confirmed"?"tbc-row":""}"><td class="d">${fmtDate(e[0])}</td><td>${esc(e[1])}</td><td class="mo">${esc(e[4]||"–")}</td><td class="r num">${plain(e[2])}</td></tr>`).join("");
+
+    let trend = "";
+    if(all.length>1){
+      const rows = all.map(x=>({x,c:calc(x)}));
+      const mx = Math.max(...rows.map(r=>Math.max(r.c.maint+r.c.oldPaid,r.c.spent)));
+      trend = `<section><div class="wrap row"><div class="rail"><h2>Month by month</h2><p>Money in (black) against money spent (red).</p></div><div class="main"><div class="trend" role="img" aria-label="Collected and spent for each month">${
+        rows.map(r=>`<div><span class="num">${inr(r.c.maint+r.c.oldPaid)} in / ${inr(r.c.spent)} out</span><i style="height:${(r.c.maint+r.c.oldPaid)/mx*70}%"></i><i class="s" style="height:${r.c.spent/mx*70}%"></i><span>${new Date(r.x.month+"-01T00:00:00").toLocaleDateString("en-GB",{month:"short"})}</span></div>`).join("")
+      }</div></div></div></section>`;
+    }
+
+    return `
+<div class="month"><div class="ph"><strong>Bhavya Apartment · Monthly accounts · ${monthLabel(m.month)}</strong><span>Printed ${new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})}</span></div>
+<section class="hero"><div class="wrap row">
+  <div class="rail"><h2>${monthLabel(m.month)}</h2><p>Where the society's money stands at the end of the month.</p></div>
+  <div class="main">
+    <div class="lead"><div class="lbl">Balance in hand</div>
+      <div class="big num" aria-label="${inr(c.closing)}"><span class="cur">₹</span>${plain(c.closing)}</div>
+      <p class="sub">Started the month with ${inr(m.opening)}, collected ${inr(c.maint+c.oldPaid)}, spent ${inr(c.spent)}.</p></div>
+    <div class="flow">
+      <div><div class="k">Opening balance</div><div class="v num">${inr(m.opening)}</div></div>
+      <div><div class="k"><span class="op">+</span> Maintenance collected</div><div class="v num">${inr(c.maint)}</div></div>
+      <div><div class="k"><span class="op">+</span> Old dues collected</div><div class="v num">${inr(c.oldPaid)}</div></div>
+      <div><div class="k"><span class="op">−</span> Spent</div><div class="v num">${inr(c.spent)}</div></div>
+    </div>
+  </div>
+</div></section>
+
+<section><div class="wrap row">
+  <div class="rail"><h2>Who has paid</h2><p>Maintenance for ${monthLabel(m.month)}, flat by flat.</p></div>
+  <div class="main">
+    <div class="prog"><span class="n num">${c.paidFlats} of ${total}</span><span class="t">flats have paid · ${inr(c.maint)} of ${inr(c.expected)}</span></div>
+    <div class="bar" role="img" aria-label="${pct}% of flats paid"><i style="width:${pct}%"></i></div>
+    ${FLOORS.map(([k,n])=>`<div class="floor"><h3>${n}</h3><div class="cells">${cells(k)}</div></div>`).join("")}
+    <p class="note">${pendingFlats.length?`Pending this month: ${pendingFlats.join(", ")}. `:"Every flat has paid. "}${c.oldOut?`Old dues still outstanding: ${inr(c.oldOut)} across ${oldFlats.join(", ")}.`:"No old dues outstanding."}</p>
+  </div>
+</div></section>
+
+<section><div class="wrap row">
+  <div class="rail"><h2>Cash, UPI and card</h2><p>How money came in and went out.</p></div>
+  <div class="main">
+    <table class="modes"><thead><tr><th>Mode</th><th class="r">Received (₹)</th><th class="r">Spent (₹)</th></tr></thead>
+    <tbody>${c.MODES.filter(k=>c.recv[k]||c.out[k]).map(k=>`<tr><td>${k}</td><td class="r num">${plain(c.recv[k])}</td><td class="r num">${plain(c.out[k])}</td></tr>`).join("")}</tbody>
+    <tfoot><tr><td>Total</td><td class="r num">${plain(c.maint+c.oldPaid)}</td><td class="r num">${plain(c.spent)}</td></tr></tfoot></table>
+  </div>
+</div></section>
+
+<section><div class="wrap row">
+  <div class="rail"><h2>Where it went</h2><p>${inr(c.spent)} spent in ${monthLabel(m.month)}.</p></div>
+  <div class="main">
+    ${catRows}
+    <table><caption>All expenses</caption>
+      <thead><tr><th>Date</th><th>Item</th><th class="mo">Paid by</th><th class="r">Amount (₹)</th></tr></thead>
+      <tbody>${exRows}</tbody>
+      <tfoot><tr><td></td><td>Total</td><td></td><td class="r num">${plain(c.spent)}</td></tr></tfoot>
+    </table>
+  </div>
+</div></section>
+${trend}</div>`;
+  }
+  const app = document.getElementById("app");
+  const render = (m, all) => { app.innerHTML = build(m, all); };
+
+  /* ---------- boot ---------- */
+  async function boot(){
+    let data = window.BHAVYA_DATA, status = "Showing saved figures.";
+    const s = (window.BHAVYA_CONFIG||{}).sheets||{};
+    if(s.months&&s.flats&&s.expenses){
+      try{ data = await loadSheets(s); status = "Live from the committee's Google Sheet."; }
+      catch(e){ status = "Couldn't reach the Google Sheet, showing saved figures."; }
+    }
+    data.sort((a,b)=>a.month.localeCompare(b.month));
+    const sel = document.getElementById("month");
+    sel.innerHTML = [...data].reverse().map(m=>`<option value="${m.month}">${monthLabel(m.month)}</option>`).join("");
+    const show = () => render(data.find(m=>m.month===sel.value), data.slice(0,data.findIndex(m=>m.month===sel.value)+1));
+    sel.addEventListener("change",show);
+    document.getElementById("status").textContent = status;
+    show();
+    const all = () => { app.innerHTML = data.map((m,i)=>build(m,data.slice(0,i+1))).join(""); };
+    document.getElementById("printOne").onclick = () => { show(); window.print(); };
+    const pa = document.getElementById("printAll");
+    if(data.length>1){ pa.hidden = false; pa.onclick = () => { all(); window.print(); }; }
+    window.addEventListener("afterprint", show);
+  }
+  boot();
+})();
+</script>
+</body>
+</html>
